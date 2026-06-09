@@ -1,0 +1,57 @@
+# Personal Operating System — Framework
+
+## Core Principle
+
+Only you can take care of yourself. Calibrate all effort by a single question:
+**does this benefit me?**
+
+## Priority Matrix
+
+|                      | Org high benefit | Org low benefit |
+| -------------------- | ---------------- | --------------- |
+| **Self high benefit**| 1. Super do      | 2. Do           |
+| **Self low benefit** | 3. Ignore        | 3. Ignore       |
+
+## Benefit Dimensions
+
+Score each action 0–3 per dimension (0 = none, 1 = low, 2 = medium, 3 = high).
+
+> **Dimensions and weights are NOT preset.** They are established during your
+> **first quarterly (or weekly) planning session** with `sop-plan`, and recorded
+> in the **## Config** section of `CLAUDE.md` (the authoritative source this file
+> points to). Until then, leave the table below empty and capture tasks unscored.
+
+| # | Dimension | Weight |
+| - | --------- | ------ |
+| _(set during first planning session — mirror from CLAUDE.md ## Config)_ | | |
+
+Example structure only (do NOT treat as defaults — pick your own):
+
+| # | Dimension (example) | Weight (example) |
+| - | ------------------- | ---------------- |
+| 1 | _your top lever_    | _e.g. 3.0_       |
+| 2 | _a secondary lever_ | _e.g. 2.0_       |
+| 3 | _a foundation_      | _e.g. 1.5_       |
+
+**Total weight = Σ(weights)** (whatever you choose them to be).
+
+## Scoring Formula
+
+```
+score = Σ(weight_i × rating_i)
+max possible = 3 × Σ(weights)
+```
+
+## Quarterly Review Process
+
+1. **Set weights** — adjust dimension weights based on your current life situation.
+2. **Brain dump** — list all possible actions/projects.
+3. **Score each** — rate 0–3 on every dimension.
+4. **Apply matrix** — filter: low self-benefit → ignore regardless of score.
+5. **Rank by score** — commit to top items, explicitly ignore the rest.
+6. **Record decisions** — save in `Q[N]-[YEAR].md`.
+
+## Review Cadence
+
+- **Quarterly:** full session — re-weight dimensions, score all options, set focus.
+- **Weekly:** quick filter — run new items through the matrix before committing time.

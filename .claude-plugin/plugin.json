@@ -1,0 +1,10 @@
+{
+  "name": "personal-os",
+  "version": "1.0.0",
+  "description": "A personal operating system for Claude Code: a PA agent that classifies every input and delegates to worker tiers running SOP skills for task, wiki, planning, scheduling, notes, and software-delivery workflows. Ships generic — a first-run setup wizard personalizes your workspace.",
+  "author": {
+    "name": "Yevgeniy Gavrilov"
+  },
+  "repository": "git@github.com:ygavrilov/plugin-personal-os.git",
+  "license": "MIT"
+}

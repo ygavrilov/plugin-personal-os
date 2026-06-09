@@ -1,0 +1,21 @@
+# OS noise
+.DS_Store
+
+# User workspace state — the plugin ships skills/agents/templates, NOT user data.
+# These directories are created in a *consuming* workspace by workflow-setup-os.
+# Anchored to repo root (leading slash) so they do NOT match the `research`
+# skill under skills/, etc.
+/tasks/
+/weeks/
+/drafts/
+/research/
+/raw/
+/inbox.md
+
+# Wiki: ship nothing beyond the scaffold the wizard creates from templates.
+# (Wiki pages content is user data.)
+/wiki/
+
+# A consuming workspace's own settings/state
+/.claude/settings.json
+/.claude/settings.local.json

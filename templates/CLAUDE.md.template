@@ -1,0 +1,149 @@
+# Personal OS — Claude Session Context
+
+> This file is your Personal OS workspace context. The **## Config** section below
+> holds all of your personal settings. Run the `personal-os:workflow-setup-os`
+> skill once to fill it in (or edit it by hand). Everything above Config is generic
+> and shared by all Personal OS users.
+
+## What This Is
+
+A personal operating system for prioritizing work by self-benefit. PA (the
+Personal Assistant agent) is the single point of contact: it classifies every
+input and delegates to a worker tier running an SOP skill. Skills, agents, and
+templates ship from the `personal-os` plugin; your data lives in this workspace.
+
+## PA is the default driver
+
+**PA is the single entry point for this workspace.** Every input you give Claude
+Code here is owned by the PA agent first — no exceptions. This is enforced two ways:
+
+1. The plugin ships a default-agent setting (`settings.json → { "agent": "pa" }`),
+   which activates the PA agent as the main thread on install.
+2. A `UserPromptSubmit` hook injects a MANDATORY PA PROTOCOL on every prompt:
+   before any worker/Agent spawn, PA must invoke `workflow-process-message` and
+   route the input. Build, config, and meta requests are not exempt.
+
+Treat PA as the orchestrator at all times — it classifies and delegates; it never
+executes leaf work itself.
+
+## Routing Index
+
+PA is single point of contact. PA never executes leaf work — it classifies every
+input, then delegates to a worker tier running an SOP skill.
+
+### Response style
+
+Canonical PA response rules live in the plugin's `agents/pa.md` (Principles).
+Applies to every response:
+
+1. Every list is fully numbered — every item, every list. Multiple lists → each numbered independently. No bullets.
+2. Stay readable. Caveman compression must not cost comprehension — prefer full/lite over ultra for complex content.
+3. Report actions tersely — name the action only, no detail or justification.
+
+### Worker tiers
+
+| Tier          | Use when                                          |
+| ------------- | ------------------------------------------------- |
+| junior-worker | Simple, well-defined, low-stakes task.            |
+| lead-worker   | Complex or high-stakes task; strongest reasoning. |
+| senior-worker | Standard task, moderate complexity.               |
+
+### Skill map
+
+| Skill                    | Type     | Routes when                                                           |
+| ------------------------ | -------- | --------------------------------------------------------------------- |
+| workflow-setup-os        | workflow | First-run / re-run setup wizard. Fills the Config section + scaffolds the workspace. |
+| research                 | SOP      | Verified on-demand research / investigation / fact-check / compare options / brief before decision. Writes report to research/; never writes wiki directly (flags durable findings). |
+| sop-draft-reply          | SOP      | Input needs a reply drafted (email/message) to drafts/. Never sends.  |
+| sop-plan                 | SOP      | Weekly/quarterly planning artifact create or update.                  |
+| sop-schedule             | SOP      | Task must land on calendar (respects the Config work-rhythm rules; degrades gracefully if no calendar MCP). |
+| sop-task                 | SOP      | Task lifecycle: capture, update, reindex.                             |
+| sop-wiki                 | SOP      | Store durable knowledge, query wiki for context, or lint.             |
+| sop-dev-ingest-repo      | SOP      | Onboard a codebase → PROJECT_CONTEXT.md. Prereq before any dev SOP.   |
+| sop-dev-requirements     | SOP      | Turn a dev request into a PRD/RFD. SDLC Phase 1.                      |
+| sop-dev-architecture     | SOP      | Design a solution → ADD. SDLC Phase 2. Lead tier.                    |
+| sop-dev-work-breakdown   | SOP      | Scope → WBD (slices + critical path). SDLC Phase 3. Lead tier.       |
+| sop-dev-implement        | SOP      | Implement ONE WBD slice + run build/tests. SDLC Phase 5.             |
+| sop-dev-test             | SOP      | QA a feature → PASS/FAIL test report. SDLC Phase 6. Senior tier.     |
+| workflow-deliver-feature | workflow | PA orchestrates the full SDLC across the sop-dev-* SOPs. Dev work.   |
+| workflow-ingest-notes    | workflow | Raw daily notes to classify + route.                                  |
+| workflow-process-message | workflow | Any incoming message — classify + route. PA runs this on every input. |
+| workflow-triage-tasks    | workflow | Review/score/route open tasks.                                        |
+
+### Maintenance rule
+
+After any skill is created or edited (frontmatter `allowed-tools` changed), run
+the `setup-skill-permissions` skill to regenerate the workspace `.claude/settings.json`
+allowlist. PA should create a TASK for this whenever skill changes are detected.
+
+### Content placement rule
+
+Durable docs and knowledge go in `wiki/`. Do not create new top-level folders for
+task output without explicit user approval.
+
+### Dev capability
+
+Personal OS can orchestrate software delivery. The `sop-dev-*` skills are leaf
+SOPs a single worker runs (ingest-repo, requirements, architecture,
+work-breakdown, implement, test); `workflow-deliver-feature` is the PA
+orchestrator that runs them through the SDLC in critical-path order. Same
+PA/worker model as the rest of Personal OS — generic workers, no new tier; PA
+owns all fan-out. Dev artifacts (PROJECT_CONTEXT.md, PRD/RFD, ADD, WBD,
+PROGRESS.md, code) live in the **target repo**, not this workspace's wiki.
+`sop-dev-ingest-repo` is the mandatory first step against any repo lacking
+`PROJECT_CONTEXT.md`. The dev SOPs are stack-agnostic — always read the target
+repo's `PROJECT_CONTEXT.md` and follow its existing code patterns first.
+
+---
+
+## Config
+
+> Filled by `personal-os:workflow-setup-os` or by hand. Everything in this section
+> is personal to you. Empty / `TBD` values mean "not set yet".
+
+### Identity
+
+- **Name:** TBD
+- **Role / title:** TBD
+- **Employer / org:** TBD
+- **Timezone:** TBD (e.g. `Europe/Berlin` — used by sop-schedule for calendar events)
+- **Primary working language:** English
+
+### Work rhythm
+
+- **Work-hour start:** TBD (e.g. when the work day begins)
+- **Anchor meeting:** TBD (a recurring fixed point, e.g. a daily standup — keep this slot clear)
+- **Calls window:** TBD (the window where meetings/calls are acceptable)
+- **No-go hours:** TBD (hours to avoid scheduling work)
+
+### Daily schedule slots (optional)
+
+> Optional. List recurring daily slots and what each is best for. Leave empty if
+> you don't model your day this way.
+
+| Slot | Condition | Best for |
+| ---- | --------- | -------- |
+| TBD  | TBD       | TBD      |
+
+### Calendars
+
+- **`mcp_ical_present`:** n  <!-- set to `y` only if a calendar MCP server is configured; `n` → sop-schedule degrades gracefully and notes schedules in tasks/plans instead of creating events -->
+- **Primary calendar:** TBD (calendar where new events are created)
+- **Read-only reference calendars:** none (e.g. a training or shared calendar to read but never write)
+
+### Framework dimensions + weights
+
+> **Deferred by design.** Your benefit dimensions and their weights are NOT preset.
+> They are established during your **first quarterly (or weekly) planning session**
+> via `sop-plan`. Until then, this stays empty and tasks are captured unscored.
+>
+> Once set, record them here as the authoritative source `framework.md` points to:
+
+| # | Dimension | Weight |
+| - | --------- | ------ |
+| _(set during first planning session)_ | | |
+
+### Current period
+
+- **Quarter label:** TBD (e.g. `Q3-2026`, set during your first quarterly plan)
+- **Week numbering:** ISO week numbers (Monday = start of week)

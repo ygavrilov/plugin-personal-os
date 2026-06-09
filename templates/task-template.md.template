@@ -1,0 +1,64 @@
+---
+# Identity
+id: tsk-YYYY-MM-DD-NNN
+title: "Replace with the task title"
+
+# Ownership & priority
+assignee: unassigned            # me | lead-worker | senior-worker | junior-worker | unassigned
+priority: null                  # framework score = Σ(weight × rating). Higher = sooner. null until dimensions are set.
+priority_band: later            # now | next | later
+
+# Status (mirrors folder location)
+status: open                    # open | in-progress | done | cancelled
+blocked_reason: null
+blocked_by: null                # task id of the blocker
+
+# Time
+created: YYYY-MM-DDTHH:MM:SSZ
+updated: YYYY-MM-DDTHH:MM:SSZ
+due: null
+
+# Provenance
+created_by: pa                  # pa | me | <worker>
+source: manual                  # manual | inbox | notes-<file> | session
+parent: null                    # parent task id
+
+# Execution — which SOP a worker runs to do this
+exec_sop: null                  # e.g. sop-schedule, sop-draft-reply, or null if bespoke
+
+# Cross-references — REQUIRED, even if empty array. Filling these is the point.
+linked_wiki_concepts: []
+linked_wiki_entities: []
+linked_wiki_topics: []
+linked_sources: []
+linked_weeks: []                # e.g. W23-YYYY-plan
+linked_framework: []            # dimensions this task moves (your configured dimension keys)
+
+# Tagging
+tags: []
+---
+
+# Replace with the task title
+
+## What this is
+One paragraph: the work, the user-visible outcome, repro steps if a bug. Anyone resuming reads this and knows what they're picking up.
+
+## Context one click away
+- Procedure: [[<sop-skill>]]
+- Wiki concept: [[<concept-page>]]
+- Entity: [[<entity-page>]]
+- Week: [[<W##-YEAR-plan>]]
+- Framework: moves [<dimension>] (weight <n>)
+- Source: [[<source-note>]]
+
+(Delete bullets that don't apply. The frontmatter `linked_*` arrays must stay in sync with these.)
+
+## Success criteria
+- A specific, observable outcome
+- Another specific outcome
+
+## Updates
+- YYYY-MM-DD HH:MM (creator) — created
+
+## Outcome
+_(filled when status flips to done/cancelled — see sop-task update sub-procedure)_

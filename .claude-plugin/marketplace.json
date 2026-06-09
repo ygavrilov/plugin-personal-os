@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "personal-os-marketplace",
+  "description": "Personal OS — a self-benefit-driven personal operating system for Claude Code.",
+  "owner": {
+    "name": "Yevgeniy Gavrilov",
+    "url": "https://github.com/ygavrilov"
+  },
+  "plugins": [
+    {
+      "name": "personal-os",
+      "description": "PA + worker tiers + SOP/workflow skills for personal task, knowledge, planning, scheduling, and software-delivery management. Generic out of the box; a first-run wizard personalizes it.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

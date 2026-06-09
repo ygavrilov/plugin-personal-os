@@ -1,0 +1,188 @@
+# Wiki Schema — LLM Operating Rules
+
+This file governs how the LLM maintains the wiki. Read it at the start of every wiki session.
+
+---
+
+## Directory Layout
+
+```
+wiki/
+  SCHEMA.md          ← this file — LLM rules
+  index.md           ← content catalog (update on every ingest)
+  log.md             ← append-only operation log
+  pages/
+    sources/         ← one summary page per ingested source
+    concepts/        ← ideas, frameworks, mental models, patterns
+    entities/        ← people, projects, tools, companies
+    topics/          ← broad subject areas (career, health, learning, etc.)
+  raw/               ← immutable source documents — never modify
+    assets/          ← locally downloaded images
+```
+
+---
+
+## Page Frontmatter (required on all wiki pages)
+
+```yaml
+---
+title: <page title>
+type: source | concept | entity | topic
+tags: [tag1, tag2]
+sources: [filename-of-raw-source.md]   # omit for topic/entity pages if no single source
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+---
+```
+
+---
+
+## Page Types
+
+### `sources/`
+One page per ingested raw document. Contains:
+- **Summary** — 3–8 bullet key points
+- **Key concepts** — bulleted list with links to `concepts/` pages
+- **Key entities** — links to `entities/` pages
+- **Contradicts** — if any claim conflicts with existing wiki pages, note it here
+- **Source file** — link to raw file
+
+### `concepts/`
+One page per distinct idea, framework, or mental model. Contains:
+- **Definition** — 1–3 sentences
+- **How it works** — core mechanics
+- **Related concepts** — links
+- **Appears in sources** — links to `sources/` pages that reference it
+- **Notes** — evolving synthesis, open questions
+
+### `entities/`
+One page per person, project, tool, or company. Contains:
+- **What it is** — 1-line description
+- **Relevance** — why it matters in this wiki
+- **Key facts** — bullet list
+- **Related concepts** — links
+- **Sources** — links to `sources/` pages that mention it
+
+### `topics/`
+High-level subject area pages. Act as hubs. Contains:
+- **Overview** — 2–4 sentences on the topic's scope in this wiki
+- **Key concepts** — links
+- **Key entities** — links
+- **Sources** — links to all sources under this topic
+- **Synthesis** — evolving thesis or insight across sources
+
+---
+
+## Domain Topics (mixed wiki)
+
+This wiki covers all life domains. Use these topic slugs consistently:
+
+| Slug | Scope |
+|------|-------|
+| `career` | Job, employer, clients, compensation, positioning |
+| `learning` | Courses, certifications, books, skills |
+| `health` | Training, sleep, nutrition, energy |
+| `psychology` | Mental models, habits, self-knowledge |
+| `projects` | Side projects, SaaS, coding work |
+| `finance` | Money, savings, investments |
+| `productivity` | Systems, tools, time management |
+
+---
+
+## Naming Conventions
+
+- Filenames: `kebab-case.md`
+- No spaces, no special characters
+- Prefer descriptive names over dates: `priority-matrix.md` not `2026-04-28-note.md`
+- Sources named after the document: `personal-os-framework.md`, `quarterly-planning.md`
+
+### Stable slug = dedup key (new vs update decides itself)
+
+The filename slug IS the identity key for entities and concepts. "New page vs update existing page" is not a judgment call — it is decided by slug match:
+
+- **Derive the slug deterministically** from the entity/concept's canonical name: lower-case, ASCII-transliterate, spaces → `-`, drop punctuation. The same person/project/concept always yields the same slug (`Jane Doe` → `jane-doe.md`, `Acme Corp` → `acme-corp.md`, `Priority Matrix` → `priority-matrix.md`).
+- **Before writing**, check `wiki/index.md` (and the `pages/<type>/` dir) for that slug. **Slug exists → UPDATE** that page in place. **Slug absent → CREATE** it.
+- One real-world entity = one slug = one page. Do not mint a second page (e.g. `jane-doe-2.md`, `acme-corp-account.md`) for something already covered — merge into the existing slug instead.
+- Prefer the canonical short name as the slug; record aliases/full names in the page body, not as separate files. When two names refer to the same thing, keep the existing slug and add the alias.
+
+---
+
+## Ingest Workflow
+
+When user says "ingest [source]":
+
+1. **Read** the source file
+2. **Discuss** key takeaways with user (optional — skip if batch mode)
+3. **Write** `wiki/pages/sources/<slug>.md`
+4. **Write or update** relevant `concepts/` pages (create if missing, update if exists)
+5. **Write or update** relevant `entities/` pages
+6. **Write or update** relevant `topics/` pages
+7. **Update** `wiki/index.md` — add new pages, update summaries
+8. **Append** to `wiki/log.md`
+9. **Move** source file from `raw/` to `raw/_processed/`
+
+One source commonly touches 5–15 wiki pages. That is expected and correct.
+
+---
+
+## Query Workflow
+
+When user asks a question:
+
+1. Read `wiki/index.md` to find relevant pages
+2. Read those pages
+3. Synthesize answer with citations (link to wiki pages, not raw sources)
+4. **Offer to file the answer** as a new wiki page if it's non-trivial analysis
+
+---
+
+## Lint Workflow
+
+When user says "lint wiki":
+
+1. Read all pages in `wiki/pages/`
+2. Report:
+   - Contradictions between pages
+   - Stale claims (flagged with `<!-- stale -->` if found)
+   - Orphan pages (no inbound links)
+   - Concepts mentioned but lacking own page
+   - Missing cross-references
+3. Suggest new sources to find, new questions to investigate
+
+---
+
+## Cross-linking Rules
+
+- Always link concept mentions: `[[priority-matrix]]` style in Obsidian, `[priority-matrix](../concepts/priority-matrix.md)` in raw markdown
+- Every source page must link to at least one topic page
+- Every concept page must link back to at least one source
+- Orphan pages (no inbound links) are a lint error
+
+---
+
+## log.md Format
+
+Each entry header must follow this exact pattern for grep-ability:
+
+```
+## [YYYY-MM-DD] <operation> | <title>
+```
+
+Operations: `ingest`, `query`, `lint`, `update`, `create`
+
+---
+
+## Contradiction Handling
+
+When new source contradicts existing wiki claim:
+1. Note it in the source summary under **Contradicts**
+2. Add `> **Conflicting claim:** [source A] says X, [source B] says Y` to the concept page
+3. Do NOT silently overwrite — preserve both claims until resolved
+
+---
+
+## index.md Format
+
+Sections: Sources, Concepts, Entities, Topics.  
+Each entry: `- [Title](path) — one-line description`  
+Keep entries under 150 chars. LLM reads this first on every query.
